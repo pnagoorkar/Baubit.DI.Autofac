@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MsConfigurationBuilder = Microsoft.Extensions.Configuration.ConfigurationBuilder;
+using Baubit.DI;
 
 namespace Baubit.DI.Autofac.Test.ServiceProviderFactory
 {
@@ -25,14 +26,13 @@ namespace Baubit.DI.Autofac.Test.ServiceProviderFactory
                 .Build();
 
             // Act
-            var factory = new Baubit.DI.Autofac.ServiceProviderFactory(configuration, []);
-            var builder = Host.CreateApplicationBuilder();
-            var result = factory.UseConfiguredServiceProviderFactory(builder);
-            var host = result.Value.Build();
+            using var host = Host.CreateApplicationBuilder()
+                                 .WithAutofacServiceProviderFactory(additionalConfigurations: [configuration])
+                                 .Build();
             var service = host.Services.GetRequiredService<ITestService>();
 
             // Assert
-            Assert.True(result.IsSuccess);
+            Assert.NotNull(host);
             Assert.NotNull(service);
             Assert.Equal("Test Service from Config", service.Name);
         }
@@ -47,14 +47,13 @@ namespace Baubit.DI.Autofac.Test.ServiceProviderFactory
             var components = new[] { new TestComponent("Test Service from Component") };
 
             // Act
-            var factory = new Baubit.DI.Autofac.ServiceProviderFactory(configuration, components);
-            var builder = Host.CreateApplicationBuilder();
-            var result = factory.UseConfiguredServiceProviderFactory(builder);
-            var host = result.Value.Build();
+            using var host = Host.CreateApplicationBuilder()
+                                 .WithAutofacServiceProviderFactory(additionalConfigurations: [configuration], components: components)
+                                 .Build();
             var service = host.Services.GetRequiredService<ITestService>();
 
             // Assert
-            Assert.True(result.IsSuccess);
+            Assert.NotNull(host);
             Assert.NotNull(service);
             Assert.Equal("Test Service from Component", service.Name);
         }
@@ -72,12 +71,10 @@ namespace Baubit.DI.Autofac.Test.ServiceProviderFactory
                 .AddInMemoryCollection(configDict)
                 .Build();
 
-            var factory = new Baubit.DI.Autofac.ServiceProviderFactory(configuration, []);
-            var builder = Host.CreateApplicationBuilder();
-            factory.UseConfiguredServiceProviderFactory(builder);
-            
+            using var host = Host.CreateApplicationBuilder()
+                                 .WithAutofacServiceProviderFactory(additionalConfigurations: [configuration])
+                                 .Build();
             // Act
-            using var host = builder.Build();
             var service = host.Services.GetRequiredService<ITestService>();
 
             // Assert
@@ -100,12 +97,10 @@ namespace Baubit.DI.Autofac.Test.ServiceProviderFactory
                 .AddInMemoryCollection(configDict)
                 .Build();
 
-            var factory = new Baubit.DI.Autofac.ServiceProviderFactory(configuration, []);
-            var builder = Host.CreateApplicationBuilder();
-            factory.UseConfiguredServiceProviderFactory(builder);
-
+            using var host = Host.CreateApplicationBuilder()
+                                 .WithAutofacServiceProviderFactory(additionalConfigurations: [configuration])
+                                 .Build();
             // Act
-            using var host = builder.Build();
             var autofacService = host.Services.GetRequiredService<ITestService>();
             var standardService = host.Services.GetRequiredService<IAnotherService>();
 
@@ -129,12 +124,11 @@ namespace Baubit.DI.Autofac.Test.ServiceProviderFactory
                 new StandardDIComponent("Standard DI Component")
             };
 
-            var factory = new Baubit.DI.Autofac.ServiceProviderFactory(configuration, components);
-            var builder = Host.CreateApplicationBuilder();
-            factory.UseConfiguredServiceProviderFactory(builder);
+            using var host = Host.CreateApplicationBuilder()
+                                 .WithAutofacServiceProviderFactory(additionalConfigurations: [configuration], components: components)
+                                 .Build();
 
             // Act
-            using var host = builder.Build();
             var autofacService = host.Services.GetRequiredService<ITestService>();
             var standardService = host.Services.GetRequiredService<IAnotherService>();
 
@@ -153,39 +147,14 @@ namespace Baubit.DI.Autofac.Test.ServiceProviderFactory
                 .AddInMemoryCollection(new Dictionary<string, string?>())
                 .Build();
 
-            var factory = new Baubit.DI.Autofac.ServiceProviderFactory(configuration, []);
-            var builder = Host.CreateApplicationBuilder();
-            factory.UseConfiguredServiceProviderFactory(builder);
-
             // Act
-            using var host = builder.Build();
+            using var host = Host.CreateApplicationBuilder()
+                                 .WithAutofacServiceProviderFactory(additionalConfigurations: [configuration])
+                                 .Build();
 
             // Assert - just verify host builds successfully with no modules
             Assert.NotNull(host);
             Assert.NotNull(host.Services);
-        }
-
-        [Fact]
-        public void UseConfiguredServiceProviderFactory_ReturnsSuccessResult()
-        {
-            // Arrange
-            var configDict = new Dictionary<string, string?>
-            {
-                { "modules:0:type", typeof(TestModule).AssemblyQualifiedName }
-            };
-            var configuration = new MsConfigurationBuilder()
-                .AddInMemoryCollection(configDict)
-                .Build();
-
-            var factory = new Baubit.DI.Autofac.ServiceProviderFactory(configuration, []);
-            var builder = Host.CreateApplicationBuilder();
-
-            // Act
-            var result = factory.UseConfiguredServiceProviderFactory(builder);
-
-            // Assert
-            Assert.True(result.IsSuccess);
-            Assert.Same(builder, result.Value);
         }
 
         [Fact]
@@ -225,10 +194,9 @@ namespace Baubit.DI.Autofac.Test.ServiceProviderFactory
             var components = new Baubit.DI.IComponent[] { new TestComponent("From Component") };
 
             // Act
-            var factory = new Baubit.DI.Autofac.ServiceProviderFactory(configuration, components);
-            var builder = Host.CreateApplicationBuilder();
-            factory.UseConfiguredServiceProviderFactory(builder);
-            using var host = builder.Build();
+            using var host = Host.CreateApplicationBuilder()
+                                 .WithAutofacServiceProviderFactory(additionalConfigurations: [configuration], components: components)
+                                 .Build();
 
             // Assert - verify both services are registered
             var autofacService = host.Services.GetRequiredService<ITestService>();

@@ -113,7 +113,7 @@ MyModuleRegistry.Register();
 // appsettings.json defines all modules
 // Must explicitly specify Autofac factory for security
 await Host.CreateApplicationBuilder()
-          .UseConfiguredServiceProviderFactory<HostApplicationBuilder, Baubit.DI.Autofac.ServiceProviderFactory>()
+          .WithAutofacServiceProviderFactory()
           .Build()
           .RunAsync();
 ```
@@ -166,9 +166,7 @@ public class MyComponent : Component
 
 // Load modules from component only (no appsettings.json)
 await Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings())
-          .UseConfiguredServiceProviderFactory<HostApplicationBuilder, Baubit.DI.Autofac.ServiceProviderFactory>(
-              componentsFactory: () => [new MyComponent()]
-          )
+          .WithAutofacServiceProviderFactory(components: [new MyComponent()])
           .Build()
           .RunAsync();
 ```
@@ -190,15 +188,13 @@ MyModuleRegistry.Register();
 
 // Load modules from BOTH appsettings.json AND code
 await Host.CreateApplicationBuilder()
-          .UseConfiguredServiceProviderFactory<HostApplicationBuilder, Baubit.DI.Autofac.ServiceProviderFactory>(
-              componentsFactory: () => [new MyComponent()]
-          )
+          .WithAutofacServiceProviderFactory(components: [new MyComponent()])
           .Build()
           .RunAsync();
 ```
 
 **Loading order:**
-1. Components from `componentsFactory` are loaded first
+1. Components from the `components` array are loaded first
 2. Modules from appsettings.json `modules` section are loaded second
 
 **Use when:**
@@ -235,12 +231,10 @@ public class StandardModule : Baubit.DI.Module<StandardConfig>
 }
 
 await Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings())
-          .UseConfiguredServiceProviderFactory<HostApplicationBuilder, Baubit.DI.Autofac.ServiceProviderFactory>(
-              componentsFactory: () => [
-                  new AutofacComponent(),    // Uses Autofac
-                  new StandardComponent()     // Uses standard DI
-              ]
-          )
+          .WithAutofacServiceProviderFactory(components: [
+              new AutofacComponent(),    // Uses Autofac
+              new StandardComponent()     // Uses standard DI
+          ])
           .Build()
           .RunAsync();
 ```
@@ -411,7 +405,7 @@ MyModuleRegistry.Register();
 
 // Now your modules are available in configuration
 await Host.CreateApplicationBuilder()
-          .UseConfiguredServiceProviderFactory<HostApplicationBuilder, Baubit.DI.Autofac.ServiceProviderFactory>()
+          .WithAutofacServiceProviderFactory()
           .Build()
           .RunAsync();
 ```
@@ -420,7 +414,7 @@ await Host.CreateApplicationBuilder()
 - The main `Baubit.DI.ModuleRegistry` only knows about modules in the Baubit.DI assembly
 - Consumer assemblies must explicitly register their modules with `ModuleRegistry.RegisterExternal()`
 - The generated `Register()` method does this automatically
-- Registration must happen before `UseConfiguredServiceProviderFactory()` initializes the registry
+- Registration must happen before `ServiceProviderFactory` is constructed, which initializes the registry
 
 **Configuration:**
 ```json
@@ -535,7 +529,8 @@ Service provider factory that integrates Baubit.DI module system with Autofac co
 | Method | Description |
 |--------|-------------|
 | `Load(ContainerBuilder)` | Load modules into Autofac container (handles both Autofac and standard DI modules) |
-| `UseConfiguredServiceProviderFactory<T>(T)` | Configure host builder with this factory |
+| `CreateBuilder(IServiceCollection)` | Creates the container builder and loads all modules into it |
+| `CreateServiceProvider(ContainerBuilder)` | Creates the service provider from the container builder |
 
 **Mixed Module Support:**
 The `Load` method automatically detects module types:
@@ -554,6 +549,17 @@ Abstract base class for Autofac module configurations. Extends `Baubit.DI.Config
 ---
 
 For additional API reference on base interfaces and classes (`IComponent`, `Component`, `ComponentBuilder`, `ModuleBuilder`, etc.), see [Baubit.DI API Reference](https://github.com/pnagoorkar/Baubit.DI#api-reference).
+
+<details>
+<summary><strong>HostBuilderExtensions</strong></summary>
+
+Extension methods for `IHostApplicationBuilder` to configure Autofac-backed module dependency injection.
+
+| Method | Description |
+|--------|-------------|
+| `WithAutofacServiceProviderFactory<THostBuilder>(IConfiguration[], IComponent[], Action<ContainerBuilder>)` | Configures the host builder to use `Baubit.DI.Autofac.ServiceProviderFactory`. Merges `additionalConfigurations` on top of the host's own configuration when provided. |
+
+</details>
 
 ## License
 
