@@ -25,8 +25,8 @@ public static class ModulesLoadedFromAppsettingsAndExplicitlyGivenComponent
         });
         
         // Explicitly specify the Autofac service provider factory
-        builder.UseConfiguredServiceProviderFactory<HostApplicationBuilder, Baubit.DI.Autofac.ServiceProviderFactory>(
-            componentsFactory: () => [new CodeDataComponent("Data from code component")]
+        builder.WithAutofacServiceProviderFactory(
+            components: [new CodeDataComponent("Data from code component")]
         );
         
         using var host = builder.Build();

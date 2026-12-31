@@ -26,8 +26,8 @@ public static class ModulesLoadedFromAppsettings
         });
         
         // Explicitly specify the Autofac service provider factory
-        builder.UseConfiguredServiceProviderFactory<HostApplicationBuilder, Baubit.DI.Autofac.ServiceProviderFactory>();
-        
+        builder.WithAutofacServiceProviderFactory();
+                
         using var host = builder.Build();
         
         // Verify the module was loaded from appsettings.json

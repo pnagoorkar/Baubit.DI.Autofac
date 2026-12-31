@@ -1,5 +1,5 @@
 using Baubit.DI;
-using FluentResults;
+using Baubit.Traceability;
 
 namespace Baubit.DI.Autofac.Test.ServiceProviderFactory.Setup
 {

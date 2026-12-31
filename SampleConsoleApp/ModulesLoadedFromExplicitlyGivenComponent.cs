@@ -6,6 +6,7 @@
 // ============================================================================
 
 using Baubit.DI;
+using Baubit.DI.Autofac;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -17,7 +18,7 @@ public static class ModulesLoadedFromExplicitlyGivenComponent
     {        
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
 
-        builder.UseConfiguredServiceProviderFactory<HostApplicationBuilder, Baubit.DI.Autofac.ServiceProviderFactory>(componentsFactory: () => [new CodeGreetingComponent("Hello from Autofac code component!")]);
+        builder.WithAutofacServiceProviderFactory(components: [new CodeGreetingComponent("Hello from Autofac code component!")]);
 
         using var host = builder.Build();
         

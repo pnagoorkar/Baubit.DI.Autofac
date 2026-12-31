@@ -11,6 +11,11 @@
     <ProjectReference Include="..\Baubit.DI.Autofac\Baubit.DI.Autofac.csproj" />
   </ItemGroup>
 
+  <!-- Analyzers don't flow through project references, so reference the generators directly -->
+  <ItemGroup Condition="'$(UseLocalBaubitDependencies)' == 'true'">
+    <ProjectReference Include="$(BaubitDIGeneratorsProjectPath)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Update="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

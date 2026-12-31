@@ -53,7 +53,7 @@ namespace Baubit.DI.Autofac
             var cfg = default(IConfiguration);
             if (additionalConfigurations != null)
             {
-                cfg = Baubit.Configuration.ConfigurationBuilder.CreateNew().WithAdditionalConfigurations(additionalConfigurations).Build().ThrowIfFailed().Value;
+                cfg = Baubit.Configuration.ConfigurationBuilder.CreateNew().WithAdditionalConfigurations(additionalConfigurations).Build().ThrowIfFailed().Unwrap();
             }
             else
             {

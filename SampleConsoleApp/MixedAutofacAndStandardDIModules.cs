@@ -24,14 +24,14 @@ public static class MixedAutofacAndStandardDIModules
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
         
         // Explicitly specify the Autofac service provider factory
-        builder.UseConfiguredServiceProviderFactory<HostApplicationBuilder, Baubit.DI.Autofac.ServiceProviderFactory>(
-            componentsFactory: () =>
+        builder.WithAutofacServiceProviderFactory(
+            components:
             [
                 new CodeGreetingComponent("Hello from Autofac module!"),
                 new CodeDataComponent("Data from standard DI module!")
             ]
         );
-        
+
         using var host = builder.Build();
         
         // Both services work together seamlessly
